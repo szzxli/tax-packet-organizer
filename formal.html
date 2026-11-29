@@ -1060,7 +1060,7 @@ body:not(.lean-open) #faqCard,body:not(.lean-open) #supportCard{display:none!imp
 </div>
 <div class="card no-print" id="supportCard">
 <h2>技术支持</h2>
-<p class="small">遇到工具问题（登录、清单、导出、支付），发邮件到 <a href="mailto:support@zhuanuc.com">support@zhuanuc.com</a>，或在下面留言，我们会回复到你留的邮箱。只解决工具使用问题；税务问题请咨询你的会计师，工具不给税务结论。</p>
+<p class="small">遇到工具问题（登录、清单、导出、支付），发邮件到 <a href="/cdn-cgi/l/email-protection#5d2e282d2d322f291d2735283c33283e733e3230"><span class="__cf_email__" data-cfemail="097a7c7979667b7d4973617c68677c6a276a6664">[email&#160;protected]</span></a>，或在下面留言，我们会回复到你留的邮箱。只解决工具使用问题；税务问题请咨询你的会计师，工具不给税务结论。</p>
 <div class="sup-form">
 <label for="supEmail">你的邮箱（我们回复到这里）</label>
 <input id="supEmail" type="email" placeholder="you@example.com" autocomplete="email">
@@ -1104,7 +1104,7 @@ body:not(.lean-open) #faqCard,body:not(.lean-open) #supportCard{display:none!imp
 <div id="printArea"></div>
 <div class="lang-switch lang-footer no-print"><span class="lang-globe" aria-hidden="true">🌐</span><button type="button" data-lang-btn="zh" class="active">中文</button><button type="button" data-lang-btn="en">English</button><button type="button" data-lang-btn="es">Español</button></div>
 </main>
-<script src="api.js"></script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="api.js"></script>
 <script>
 if(typeof TpoApi!=="undefined"){try{TpoApi.setBase("https://tax-packet-api.szzxli711.workers.dev")}catch(e){}}
 "use strict";
@@ -6272,6 +6272,31 @@ body.tpo-first #startCard .hero-cta{display:inline-block!important}
 /* 语言切换：外观不动，触区补到 44px 高（WCAG 2.5.5） */
 .lang-switch button{position:relative}
 .lang-switch button::before{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:44px;transform:translateY(-50%)}
+
+/* 2026-11-29 视觉层：核心任务卡突出、层级收口（只改样式，不动文案与逻辑） */
+.card{margin:20px 0!important}
+#startCard .start-title{font-size:clamp(26px,4.2vw,36px)!important;line-height:1.22!important}
+#startCard .start-sub{font-size:16px!important}
+#heroBox{border:2px solid #E8971F!important;box-shadow:0 10px 28px rgba(20,38,66,.12)!important;padding:26px 24px!important}
+#heroBox .llm-q{font-size:24px!important;line-height:1.3!important;margin:0 0 12px!important}
+#heroBox .llm-input textarea{font-size:16px!important;min-height:104px!important}
+#heroBox #btnMake{min-height:56px!important;font-size:18px!important;border-radius:12px!important}
+#heroBox .llm-hint{font-size:14px!important}
+#ruleGraph text{font-size:15px!important}
+#posCard .rg-legend{font-size:13px!important;color:#43506B!important;gap:12px!important}
+#posCard .rg-h{font-size:16px!important;font-weight:700!important}
+.news-strip{opacity:.88!important;font-size:13px!important}
+.trust-row b{font-size:13px!important}
+.trust-row span{font-size:12px!important}
+@media(max-width:600px){
+  #startCard .start-title{font-size:24px!important}
+  #heroBox{padding:20px 16px!important}
+  #heroBox .llm-q{font-size:21px!important}
+  #ruleGraph text{font-size:13px!important}
+}
+@media (prefers-reduced-motion: reduce){
+  .card{transition:none!important}
+}
 </style>
 
 
