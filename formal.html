@@ -5711,13 +5711,17 @@ var _qvCard=$("quickVideoCard"),_qv=$("quickVideo"),_qvBtn=$("btnQuickVideo");
 if(_qvCard&&window.__tpoPickLang&&window.__tpoPickLang()==="zh"){_qvCard.classList.remove("hidden");}
 if(_qvBtn&&_qv)_qvBtn.onclick=function(){
   _qvBtn.disabled=true;_qvBtn.textContent="加载中…";
-  fetch("media/demo-15s.txt?v=87").then(function(r){return r.text();}).then(function(b64){
-    var bin=atob(b64.replace(/\s/g,""));var bytes=new Uint8Array(bin.length);
-    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    _qv.src=URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));
-    _qvBtn.classList.add("hidden");
-    var p=_qv.play();if(p&&p.catch)p.catch(function(){});
-  }).catch(function(){_qvBtn.disabled=false;_qvBtn.textContent="播放 15 秒速览";});
+  function loadVid(url,type,fallback){
+    fetch(url).then(function(r){return r.text();}).then(function(b64){
+      var bin=atob(b64.replace(/\s/g,""));var bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      _qv.onerror=function(){if(fallback)fallback();};
+      _qv.src=URL.createObjectURL(new Blob([bytes],{type:type}));
+      _qvBtn.classList.add("hidden");
+      var p=_qv.play();if(p&&p.catch)p.catch(function(){if(fallback)fallback();});
+    }).catch(function(){if(fallback)fallback();else{_qvBtn.disabled=false;_qvBtn.textContent="播放 15 秒速览";}});
+  }
+  loadVid("media/demo-15s.txt?v=88","video/mp4",function(){loadVid("media/demo-15s-webm.txt?v=88","video/webm",null);});
 };
 var _heroDemo=$("btnHeroDemo");
 if(_heroDemo)_heroDemo.onclick=function(e){e.preventDefault();openDemo();};
