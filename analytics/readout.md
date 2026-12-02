@@ -129,9 +129,12 @@ SELECT COUNT(DISTINCT anon) FROM events
 WHERE name='open' AND ts >= :start AND ts < :end
   AND (utm_source IS NULL OR utm_source NOT LIKE 'qa-%')
   AND anon NOT IN (SELECT anon FROM signup_leads WHERE email LIKE 'qa.%@example.com' AND anon <> '');
--- 第二层：开始填（任一即算，同样按人去重）
+-- 第二层：开始填（清单生成或开始报名，任一即算，同样按人去重）
+-- 不要用 flow-step1：它在页面加载时自动打（flowStart → flowMark(1)），含义是「该会话第一次加载」。
+-- 2026-12-02 核：近 5 个有流量的日子 step1 与到达几乎 1:1（15/15、6/6、1/1、6/6、1/1），
+-- 真正迈过第一步的 flow-step2 是 2/0/0/1/0。用 flow-step1 会让「开始填」永远等于「到达」。
 SELECT COUNT(DISTINCT anon) FROM events
-WHERE name IN ('flow-step1','signup_start') AND ts >= :start AND ts < :end
+WHERE name IN ('flow-step2','signup_start') AND ts >= :start AND ts < :end
   AND (utm_source IS NULL OR utm_source NOT LIKE 'qa-%')
   AND anon NOT IN (SELECT anon FROM signup_leads WHERE email LIKE 'qa.%@example.com' AND anon <> '');
 -- 第三层：提交
@@ -144,6 +147,14 @@ WHERE name='signup' AND ts >= :start AND ts < :end
 第三层的两个数（`signup` 事件数 与 过滤后的 `signup_leads` 行数）**必须相等**；不等即实现缺陷，当天修，不当 0 记、不写进判据。
 
 `start`/`end` 用 PT 当日 00:00 的 epoch 毫秒（11 月为 UTC-8）。
+
+## 内部自访（2026-12-02 起）
+
+内部核页一律带 `?probe=1`：页面里 `track()` 见到 `probe=1` 直接 return，连 `open` 都不发，不落库、不进任何桶。手工打开页面看效果时也要带，不要无参数打开——否则事后只能靠时间猜，猜不出来。
+
+- 已有探针链接 `?ref=qa-*` 继续有效（落库后按 `utm_source LIKE 'qa-%'` 清）。
+- `device` 是窗口宽度分档（`innerWidth` ≤600 mobile、≤900 tablet、其余 desktop），不是机型。不能拿 `mobile` 反推是谁的设备。
+- 不按「时间落在谁的例行时段」判内部，方向不定。2026-11-30 09:31 那条 `direct` 就是这么被怀疑的：同一匿名串 `75af8de7-ccb3-49` 从 11/09 起共 16 次加载、散布在 05:55–23:55，只有 11/30 一次落在 09:31，没有每日固定时段规律；当日全表仅 2 条事件，没有任何 desktop 加载。判定：按外部保留、不剔除，全天 1 人 1 次，不影响任何判据。
 
 ## 判据
 
