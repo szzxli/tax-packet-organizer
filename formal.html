@@ -33,10 +33,9 @@ function normLang(v){v=String(v||"").toLowerCase();if(v.indexOf("zh")===0)return
 function pickLang(){
 var q="";try{q=new URLSearchParams(location.search||"").get("lang")||"";}catch(e){}
 var byQuery=normLang(q);if(byQuery)return byQuery;
-var s="";try{s=localStorage.getItem("tpo_lang")||"";}catch(e){}
+var s="";try{s=localStorage.getItem("tpo_lang_pick")||"";}catch(e){}
 if(s==="en"||s==="es"||s==="zh")return s;
-var n="";try{n=(navigator.languages&&navigator.languages[0])||navigator.language||"";}catch(e){}
-return normLang(n)||"en";
+return "zh";
 }
 window.__tpoPickLang=pickLang;
 function applyDocMeta(lang){
@@ -1499,7 +1498,7 @@ function stateNameEn(zh){for(var i=0;i<STATES.length;i++)if(STATES[i][0]===zh)re
 // EXPORT_I18N_END
 function captureZh(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null);var n;while((n=w.nextNode())){if(n.parentNode&&(n.parentNode.tagName==="SCRIPT"||n.parentNode.tagName==="STYLE"))continue;var pid=n.parentNode&&n.parentNode.id;if(pid==="whoLabel"||pid==="who"||pid==="progressText")continue;n._zh=n.nodeValue;}}
 function applyLang(lang){
-  LANG=lang;try{localStorage.setItem("tpo_lang",lang);}catch(e){}
+  LANG=lang;
   document.documentElement.lang=lang==="zh"?"zh-CN":lang;
   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null);var n;
   while((n=w.nextNode())){
@@ -1543,7 +1542,7 @@ function applyLang(lang){
     }
   }catch(e){}
 }
-function setLang(lang){applyLang(lang);try{var u=new URL(location.href);if(u.searchParams.get("lang")!==lang){u.searchParams.set("lang",lang);history.replaceState(null,"",u.pathname+u.search+u.hash);}}catch(e){}if(typeof renderAll==="function"&&packet){try{renderAll();}catch(e){}}try{var g=(typeof isGuest==="function")?isGuest():true;var wl=document.getElementById("whoLabel");if(wl)wl.textContent=g?t("当前状态："):t("已登录：");var w2=document.getElementById("who");if(w2&&g)w2.textContent=t("未登录（本机整理）");}catch(e){}}
+function setLang(lang){applyLang(lang);try{localStorage.setItem("tpo_lang_pick",lang);}catch(e){}try{var u=new URL(location.href);if(u.searchParams.get("lang")!==lang){u.searchParams.set("lang",lang);history.replaceState(null,"",u.pathname+u.search+u.hash);}}catch(e){}if(typeof renderAll==="function"&&packet){try{renderAll();}catch(e){}}try{var g=(typeof isGuest==="function")?isGuest():true;var wl=document.getElementById("whoLabel");if(wl)wl.textContent=g?t("当前状态："):t("已登录：");var w2=document.getElementById("who");if(w2&&g)w2.textContent=t("未登录（本机整理）");}catch(e){}}
 
 var FORM_MAP=[
 ["W-2","今年 W-2（按去年每个雇主）"],["1099-INT","今年 1099-INT（按去年每个付款方）"],["1099-DIV","今年 1099-DIV（按去年每个付款方）"],["1099-R","今年 1099-R（按去年每个付款方）"],["SSA-1099","今年 SSA-1099"],["1099-B","今年 1099-B + 年终券商对账单"],["1099-G","今年 1099-G（州退税 / 失业金）"],["1099-MISC","今年 1099-MISC（按去年每个付款方，含版税/租金/奖金亚类）"],["1099-K","今年 1099-K（按去年每个平台）"],["1099-S","今年 1099-S + 过户结算单"],["1099-C","今年 1099-C"],["1099-NEC","今年 1099-NEC（按去年每个付款方）"],["W-2G","今年 W-2G（按去年每个付款方）"],
@@ -5927,7 +5926,7 @@ function registerAppShell(){
 }
 registerAppShell();
 Object.assign(I18N,{"中间这个数，牵动外圈这几项":{"en":"The number in the middle moves these around it","es":"El número del centro mueve estos de alrededor"},"有数（可对外）":{"en":"Figure (we can quote it)","es":"Cifra (podemos darla)"},"区间（给上下沿）":{"en":"Range (ends only)","es":"Rango (solo extremos)"},"方向（不给数）":{"en":"Direction (no figure)","es":"Dirección (sin cifra)"}});
-try{captureZh();var _sl=window.__TPO_LANG||null;if(!_sl){try{_sl=localStorage.getItem("tpo_lang");}catch(e){}}if(_sl==="en"||_sl==="es"||_sl==="zh"){applyLang(_sl);}}catch(e){}
+try{captureZh();var _sl=window.__TPO_LANG||null;if(!_sl){try{_sl=localStorage.getItem("tpo_lang_pick");}catch(e){}}if(_sl==="en"||_sl==="es"||_sl==="zh"){applyLang(_sl);}}catch(e){}
 try{if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){var _dv=document.getElementById("demoVideo");if(_dv){_dv.removeAttribute("autoplay");try{_dv.pause();}catch(e){}_dv.setAttribute("controls","");}}}catch(e){}
 (function(){var bs=document.querySelectorAll("[data-lang-btn]");for(var i=0;i<bs.length;i++){bs[i].addEventListener("click",function(){var l=this.getAttribute("data-lang-btn");setLang(l);});}})();
 (function init(){
