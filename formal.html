@@ -33,10 +33,9 @@ function normLang(v){v=String(v||"").toLowerCase();if(v.indexOf("zh")===0)return
 function pickLang(){
 var q="";try{q=new URLSearchParams(location.search||"").get("lang")||"";}catch(e){}
 var byQuery=normLang(q);if(byQuery)return byQuery;
-var s="";try{s=localStorage.getItem("tpo_lang")||"";}catch(e){}
+var s="";try{s=localStorage.getItem("tpo_lang_pick")||"";}catch(e){}
 if(s==="en"||s==="es"||s==="zh")return s;
-var n="";try{n=(navigator.languages&&navigator.languages[0])||navigator.language||"";}catch(e){}
-return normLang(n)||"en";
+return "zh";
 }
 window.__tpoPickLang=pickLang;
 function applyDocMeta(lang){
@@ -457,6 +456,7 @@ html[lang="en"] .site-head .brand-zh,html[lang="es"] .site-head .brand-zh{displa
 .site-head p{margin:5px 0 0;font-size:13px;color:rgba(255,255,255,.8);max-width:640px}
 .site-head .lang-switch{position:static;margin:0;background:rgba(255,255,255,.12);padding:3px 6px;border-radius:999px;flex:none}
 .site-head .head-auth{flex:none;margin-left:auto;color:#cfe0ee;font-size:13px;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:6px 12px;white-space:nowrap}
+@media(max-width:400px){.site-head .head-auth{flex:0 1 auto;min-width:0;white-space:normal;text-align:center;line-height:1.25}}
 .site-head .cta-short{display:none}
 .head-steps{display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:2px}
 .head-steps .hs-tab{background:rgba(255,255,255,.10);color:#dbe7f2;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 11px;font-size:12px;min-height:32px;cursor:pointer;white-space:nowrap}
@@ -658,7 +658,7 @@ body:not(.lean-open) #faqCard,body:not(.lean-open) #supportCard{display:none!imp
 <div class="quick-video no-print hidden" id="quickVideoCard">
 <p class="qv-title">15 秒速览</p>
 <video id="quickVideo" controls playsinline preload="none"></video>
-<button type="button" id="btnQuickVideo">播放 15 秒速览</button>
+<button type="button" id="btnQuickVideo" class="secondary">播放 15 秒速览</button>
 <p class="qv-note">原 22 秒演示还在下面。</p>
 </div>
 
@@ -1274,7 +1274,7 @@ Object.assign(I18N,{"报税前的你 · 不再迷路":{"en":"BEFORE YOU FILE · 
 "我的文件去哪？":{"en":"Where do my files go?","es":"\u00bfA dónde van mis archivos?"},
 "只在这台设备上读，不上传；随时可以一键删除。":{"en":"They are read on this device only, never uploaded; delete everything in one click.","es":"Se leen solo en este dispositivo, nunca se suben; borre todo con un clic."},
 "怎么用 · 季票含什么 · 这五行怎么算的":{"en":"How it works \u00b7 what the pass adds \u00b7 how these five lines are worked out","es":"Cómo funciona \u00b7 qué añade el pase \u00b7 cómo se calculan estas cinco líneas"}});
-Object.assign(I18N,{"15 秒速览":{"en":"15-second overview","es":"Resumen de 15 segundos"},"播放 15 秒速览":{"en":"Play the 15-second overview","es":"Ver el resumen de 15 segundos"},"原 22 秒演示还在下面。":{"en":"The original 22-second demo is still below.","es":"La demostración original de 22 segundos sigue abajo."}});
+Object.assign(I18N,{"15 秒速览":{"en":"15-second overview","es":"Resumen de 15 segundos"},"播放 15 秒速览":{"en":"Play the 15-second overview","es":"Ver el resumen de 15 segundos"},"加载中…":{"en":"Loading…","es":"Cargando…"},"原 22 秒演示还在下面。":{"en":"The original 22-second demo is still below.","es":"La demostración original de 22 segundos sigue abajo."}});
 Object.assign(I18N,{"只写变化，不用写数字。":{"en":"Just describe what changed — no numbers needed.","es":"Solo describa qué cambió, sin números."}});
 Object.assign(I18N,{"不会写？用 AI 描述":{"en":"Not sure what to write? Use AI","es":"¿No sabe qué escribir? Use la IA"}});
 Object.assign(I18N,{"免费永久包含":{"en":"Free forever","es":"Gratis para siempre"},"清单生成、逐项上传、本地提数、三种导出":{"en":"Checklist generation, item uploads, local figure extraction, three exports","es":"Generación de lista, carga por elemento, extracción local de cifras, tres exportaciones"},"封面 + 复核签字页":{"en":"Cover + review signature page","es":"Portada + página de firma de revisión"},"点一次，输出「可交 / 不可交 + 缺项表」；可重跑，只报告不改数据。":{"en":"One click outputs “ready / not ready + missing-items table”; rerunnable, report only, never changes data.","es":"Un clic muestra «listo / no listo + tabla de faltantes»; se puede repetir, solo informa y no cambia datos."},"内测中":{"en":"Beta","es":"Beta"},"内测期免费，收费前会写明价格。登录后领取免费季票。":{"en":"Free during beta; the price will be published before the beta ends. Log in to claim a free pass.","es":"Gratis durante la beta; precios en enero. Inicie sesión para reclamar un pase gratis."},"内测中：目前只在本页展示，未接自动提醒/邮件。":{"en":"Beta: shown on this page only; automatic reminders/email are not connected yet.","es":"Beta: solo se muestra en esta página; los recordatorios automáticos/correo aún no están conectados."}});
@@ -1499,7 +1499,7 @@ function stateNameEn(zh){for(var i=0;i<STATES.length;i++)if(STATES[i][0]===zh)re
 // EXPORT_I18N_END
 function captureZh(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null);var n;while((n=w.nextNode())){if(n.parentNode&&(n.parentNode.tagName==="SCRIPT"||n.parentNode.tagName==="STYLE"))continue;var pid=n.parentNode&&n.parentNode.id;if(pid==="whoLabel"||pid==="who"||pid==="progressText")continue;n._zh=n.nodeValue;}}
 function applyLang(lang){
-  LANG=lang;try{localStorage.setItem("tpo_lang",lang);}catch(e){}
+  LANG=lang;
   document.documentElement.lang=lang==="zh"?"zh-CN":lang;
   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null);var n;
   while((n=w.nextNode())){
@@ -1530,6 +1530,10 @@ function applyLang(lang){
       if(document.body.classList.contains("demo-open")){var pr=dv.play();if(pr&&pr.catch)pr.catch(function(){});}
     }
   }catch(e){}
+  try{
+    var qc=document.getElementById("quickVideoCard");
+    if(qc){qc.classList.toggle("hidden",lang!=="zh");var qv=document.getElementById("quickVideo");if(lang!=="zh"&&qv&&!qv.paused)qv.pause();}
+  }catch(e){}
   var btns=document.querySelectorAll("[data-lang-btn]");
   for(var j=0;j<btns.length;j++)btns[j].classList.toggle("active",btns[j].getAttribute("data-lang-btn")===lang);
   // 站外页（报名页）拿不到当前语言：把 lang 带进链接，那边才能给出对应语言的说明
@@ -1543,7 +1547,7 @@ function applyLang(lang){
     }
   }catch(e){}
 }
-function setLang(lang){applyLang(lang);try{var u=new URL(location.href);if(u.searchParams.get("lang")!==lang){u.searchParams.set("lang",lang);history.replaceState(null,"",u.pathname+u.search+u.hash);}}catch(e){}if(typeof renderAll==="function"&&packet){try{renderAll();}catch(e){}}try{var g=(typeof isGuest==="function")?isGuest():true;var wl=document.getElementById("whoLabel");if(wl)wl.textContent=g?t("当前状态："):t("已登录：");var w2=document.getElementById("who");if(w2&&g)w2.textContent=t("未登录（本机整理）");}catch(e){}}
+function setLang(lang){applyLang(lang);try{localStorage.setItem("tpo_lang_pick",lang);}catch(e){}try{var u=new URL(location.href);if(u.searchParams.get("lang")!==lang){u.searchParams.set("lang",lang);history.replaceState(null,"",u.pathname+u.search+u.hash);}}catch(e){}if(typeof renderAll==="function"&&packet){try{renderAll();}catch(e){}}try{var g=(typeof isGuest==="function")?isGuest():true;var wl=document.getElementById("whoLabel");if(wl)wl.textContent=g?t("当前状态："):t("已登录：");var w2=document.getElementById("who");if(w2&&g)w2.textContent=t("未登录（本机整理）");}catch(e){}}
 
 var FORM_MAP=[
 ["W-2","今年 W-2（按去年每个雇主）"],["1099-INT","今年 1099-INT（按去年每个付款方）"],["1099-DIV","今年 1099-DIV（按去年每个付款方）"],["1099-R","今年 1099-R（按去年每个付款方）"],["SSA-1099","今年 SSA-1099"],["1099-B","今年 1099-B + 年终券商对账单"],["1099-G","今年 1099-G（州退税 / 失业金）"],["1099-MISC","今年 1099-MISC（按去年每个付款方，含版税/租金/奖金亚类）"],["1099-K","今年 1099-K（按去年每个平台）"],["1099-S","今年 1099-S + 过户结算单"],["1099-C","今年 1099-C"],["1099-NEC","今年 1099-NEC（按去年每个付款方）"],["W-2G","今年 W-2G（按去年每个付款方）"],
@@ -2091,7 +2095,7 @@ function printPlanSheet(){
   pa.innerHTML=planHandoffHtml(planState());
   window.print();
 }
-function fmtDateUTC(ts){try{return new Date(ts).toLocaleDateString(undefined,{timeZone:"UTC"});}catch(e){return new Date(ts).toLocaleDateString();}}
+function fmtDateUTC(ts){try{return new Date(ts).toLocaleDateString(LANG==="en"?"en-US":LANG==="es"?"es-US":"zh-CN",{timeZone:"UTC"});}catch(e){return new Date(ts).toLocaleDateString();}}
 function shortOrderId(id){if(!id)return "";if(id.indexOf("cs_test_")===0||id.indexOf("cs_live_")===0)return "TPO-"+id.slice(-8);return id;}
 function newPacket(){return {changes:{},changesDir:{},changesCollapsed:true,mergedV2:true,lastYear:[],checklist:[],sheets:[],transcript:null,exports:[],uncertain:[],cpaReview:null,orders:[],priorCpa:{name:"",contact:"",note:""},payPacks:1,selectedOrderId:null,supportRequests:[],prioritySupport:false}}
 function statusText(s){return s==="uploaded"?tr("已上传","Uploaded","Cargado"):s==="na"?tr("不适用","Not applicable","No aplica"):s==="pending"?tr("待 transcript","Awaiting transcript","Pendiente de transcript"):tr("未开始","Not started","Sin comenzar");}
@@ -5710,7 +5714,7 @@ if(_demoPeek)_demoPeek.onclick=function(e){e.preventDefault();openDemo();};
 var _qvCard=$("quickVideoCard"),_qv=$("quickVideo"),_qvBtn=$("btnQuickVideo");
 if(_qvCard&&window.__tpoPickLang&&window.__tpoPickLang()==="zh"){_qvCard.classList.remove("hidden");}
 if(_qvBtn&&_qv)_qvBtn.onclick=function(){
-  _qvBtn.disabled=true;_qvBtn.textContent="加载中…";
+  _qvBtn.disabled=true;_qvBtn.textContent=t("加载中…");
   function loadVid(url,type,fallback){
     fetch(url).then(function(r){return r.text();}).then(function(b64){
       var bin=atob(b64.replace(/\s/g,""));var bytes=new Uint8Array(bin.length);
@@ -5719,7 +5723,7 @@ if(_qvBtn&&_qv)_qvBtn.onclick=function(){
       _qv.src=URL.createObjectURL(new Blob([bytes],{type:type}));
       _qvBtn.classList.add("hidden");
       var p=_qv.play();if(p&&p.catch)p.catch(function(){if(fallback)fallback();});
-    }).catch(function(){if(fallback)fallback();else{_qvBtn.disabled=false;_qvBtn.textContent="播放 15 秒速览";}});
+    }).catch(function(){if(fallback)fallback();else{_qvBtn.disabled=false;_qvBtn.textContent=t("播放 15 秒速览");}});
   }
   loadVid("media/demo-15s.txt?v=88","video/mp4",function(){loadVid("media/demo-15s-webm.txt?v=88","video/webm",null);});
 };
@@ -5927,7 +5931,7 @@ function registerAppShell(){
 }
 registerAppShell();
 Object.assign(I18N,{"中间这个数，牵动外圈这几项":{"en":"The number in the middle moves these around it","es":"El número del centro mueve estos de alrededor"},"有数（可对外）":{"en":"Figure (we can quote it)","es":"Cifra (podemos darla)"},"区间（给上下沿）":{"en":"Range (ends only)","es":"Rango (solo extremos)"},"方向（不给数）":{"en":"Direction (no figure)","es":"Dirección (sin cifra)"}});
-try{captureZh();var _sl=window.__TPO_LANG||null;if(!_sl){try{_sl=localStorage.getItem("tpo_lang");}catch(e){}}if(_sl==="en"||_sl==="es"||_sl==="zh"){applyLang(_sl);}}catch(e){}
+try{captureZh();var _sl=window.__TPO_LANG||null;if(!_sl){try{_sl=localStorage.getItem("tpo_lang_pick");}catch(e){}}if(_sl==="en"||_sl==="es"||_sl==="zh"){applyLang(_sl);}}catch(e){}
 try{if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){var _dv=document.getElementById("demoVideo");if(_dv){_dv.removeAttribute("autoplay");try{_dv.pause();}catch(e){}_dv.setAttribute("controls","");}}}catch(e){}
 (function(){var bs=document.querySelectorAll("[data-lang-btn]");for(var i=0;i<bs.length;i++){bs[i].addEventListener("click",function(){var l=this.getAttribute("data-lang-btn");setLang(l);});}})();
 (function init(){
@@ -6325,7 +6329,8 @@ body.tpo-first #startCard .hero-cta{display:inline-block!important}
 .quick-video{margin:20px 0;background:#14213D;border-radius:16px;padding:18px;color:#fff}
 .quick-video .qv-title{font-size:18px;font-weight:700;margin:0 0 12px}
 .quick-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0B1016;border-radius:12px}
-.quick-video #btnQuickVideo{margin-top:12px;min-height:48px;padding:0 22px;border:0;border-radius:12px;background:#E8971F;color:#2A1B00;font-size:16px;font-weight:700;cursor:pointer}
+.quick-video #btnQuickVideo{margin-top:12px;min-height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.55)!important;border-radius:12px;background:transparent!important;color:#fff!important;font-size:15px;font-weight:600;cursor:pointer}
+.quick-video #btnQuickVideo:hover{background:rgba(255,255,255,.12)!important}
 .quick-video .qv-note{font-size:13px;color:#C7D2E4;margin:10px 0 0}
 </style>
 

@@ -109,35 +109,30 @@ check("参数大小写与地区码：?lang=EN-us", () => {
   assert.equal(run({ search: "?lang=EN-us" }).lang, "en");
 });
 
-check("无参数 + 英文浏览器 → 英文首屏", () => {
+check("无参数 + 英文浏览器 → 默认中文（不按浏览器语言自动切）", () => {
   const r = run({ nav: "en-US" });
-  assert.equal(r.lang, "en");
-  assert.ok(!CJK.test(r.title));
+  assert.equal(r.lang, "zh");
+  assert.equal(r.attr, "zh-CN");
+  assert.match(r.title, /可交/);
 });
 
-check("无参数 + 西语浏览器 → es", () => {
-  assert.equal(run({ nav: "es-MX" }).lang, "es");
+check("无参数 + 西语浏览器 → 默认中文", () => {
+  assert.equal(run({ nav: "es-MX" }).lang, "zh");
 });
 
 check("无参数 + 中文浏览器 → 中文", () => {
   assert.equal(run({ nav: "zh-CN" }).lang, "zh");
 });
 
-check("无参数 + 其他语言（fr）→ 回落英文（默认语言是英文）", () => {
-  const r = run({ nav: "fr-FR" });
-  assert.equal(r.lang, "en");
-  assert.ok(!CJK.test(r.title));
-});
-
-check("无参数 + 读不到浏览器语言 → 英文", () => {
-  assert.equal(run({ nav: "" }).lang, "en");
+check("无参数 + 读不到浏览器语言 → 中文", () => {
+  assert.equal(run({ nav: "" }).lang, "zh");
 });
 
 check("?lang 优先于本地记忆", () => {
   assert.equal(run({ search: "?lang=en", stored: "zh", nav: "zh-CN" }).lang, "en");
 });
 
-check("本地记忆优先于浏览器语言", () => {
+check("本地记忆（用户手动选过）优先于默认中文", () => {
   assert.equal(run({ stored: "es", nav: "en-US" }).lang, "es");
 });
 
