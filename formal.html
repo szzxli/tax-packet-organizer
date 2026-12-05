@@ -456,6 +456,7 @@ html[lang="en"] .site-head .brand-zh,html[lang="es"] .site-head .brand-zh{displa
 .site-head p{margin:5px 0 0;font-size:13px;color:rgba(255,255,255,.8);max-width:640px}
 .site-head .lang-switch{position:static;margin:0;background:rgba(255,255,255,.12);padding:3px 6px;border-radius:999px;flex:none}
 .site-head .head-auth{flex:none;margin-left:auto;color:#cfe0ee;font-size:13px;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:6px 12px;white-space:nowrap}
+@media(max-width:400px){.site-head .head-auth{flex:0 1 auto;min-width:0;white-space:normal;text-align:center;line-height:1.25}}
 .site-head .cta-short{display:none}
 .head-steps{display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:2px}
 .head-steps .hs-tab{background:rgba(255,255,255,.10);color:#dbe7f2;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 11px;font-size:12px;min-height:32px;cursor:pointer;white-space:nowrap}
@@ -657,7 +658,7 @@ body:not(.lean-open) #faqCard,body:not(.lean-open) #supportCard{display:none!imp
 <div class="quick-video no-print hidden" id="quickVideoCard">
 <p class="qv-title">15 秒速览</p>
 <video id="quickVideo" controls playsinline preload="none"></video>
-<button type="button" id="btnQuickVideo">播放 15 秒速览</button>
+<button type="button" id="btnQuickVideo" class="secondary">播放 15 秒速览</button>
 <p class="qv-note">原 22 秒演示还在下面。</p>
 </div>
 
@@ -1273,7 +1274,7 @@ Object.assign(I18N,{"报税前的你 · 不再迷路":{"en":"BEFORE YOU FILE · 
 "我的文件去哪？":{"en":"Where do my files go?","es":"\u00bfA dónde van mis archivos?"},
 "只在这台设备上读，不上传；随时可以一键删除。":{"en":"They are read on this device only, never uploaded; delete everything in one click.","es":"Se leen solo en este dispositivo, nunca se suben; borre todo con un clic."},
 "怎么用 · 季票含什么 · 这五行怎么算的":{"en":"How it works \u00b7 what the pass adds \u00b7 how these five lines are worked out","es":"Cómo funciona \u00b7 qué añade el pase \u00b7 cómo se calculan estas cinco líneas"}});
-Object.assign(I18N,{"15 秒速览":{"en":"15-second overview","es":"Resumen de 15 segundos"},"播放 15 秒速览":{"en":"Play the 15-second overview","es":"Ver el resumen de 15 segundos"},"原 22 秒演示还在下面。":{"en":"The original 22-second demo is still below.","es":"La demostración original de 22 segundos sigue abajo."}});
+Object.assign(I18N,{"15 秒速览":{"en":"15-second overview","es":"Resumen de 15 segundos"},"播放 15 秒速览":{"en":"Play the 15-second overview","es":"Ver el resumen de 15 segundos"},"加载中…":{"en":"Loading…","es":"Cargando…"},"原 22 秒演示还在下面。":{"en":"The original 22-second demo is still below.","es":"La demostración original de 22 segundos sigue abajo."}});
 Object.assign(I18N,{"只写变化，不用写数字。":{"en":"Just describe what changed — no numbers needed.","es":"Solo describa qué cambió, sin números."}});
 Object.assign(I18N,{"不会写？用 AI 描述":{"en":"Not sure what to write? Use AI","es":"¿No sabe qué escribir? Use la IA"}});
 Object.assign(I18N,{"免费永久包含":{"en":"Free forever","es":"Gratis para siempre"},"清单生成、逐项上传、本地提数、三种导出":{"en":"Checklist generation, item uploads, local figure extraction, three exports","es":"Generación de lista, carga por elemento, extracción local de cifras, tres exportaciones"},"封面 + 复核签字页":{"en":"Cover + review signature page","es":"Portada + página de firma de revisión"},"点一次，输出「可交 / 不可交 + 缺项表」；可重跑，只报告不改数据。":{"en":"One click outputs “ready / not ready + missing-items table”; rerunnable, report only, never changes data.","es":"Un clic muestra «listo / no listo + tabla de faltantes»; se puede repetir, solo informa y no cambia datos."},"内测中":{"en":"Beta","es":"Beta"},"内测期免费，收费前会写明价格。登录后领取免费季票。":{"en":"Free during beta; the price will be published before the beta ends. Log in to claim a free pass.","es":"Gratis durante la beta; precios en enero. Inicie sesión para reclamar un pase gratis."},"内测中：目前只在本页展示，未接自动提醒/邮件。":{"en":"Beta: shown on this page only; automatic reminders/email are not connected yet.","es":"Beta: solo se muestra en esta página; los recordatorios automáticos/correo aún no están conectados."}});
@@ -2090,7 +2091,7 @@ function printPlanSheet(){
   pa.innerHTML=planHandoffHtml(planState());
   window.print();
 }
-function fmtDateUTC(ts){try{return new Date(ts).toLocaleDateString(undefined,{timeZone:"UTC"});}catch(e){return new Date(ts).toLocaleDateString();}}
+function fmtDateUTC(ts){try{return new Date(ts).toLocaleDateString(LANG==="en"?"en-US":LANG==="es"?"es-US":"zh-CN",{timeZone:"UTC"});}catch(e){return new Date(ts).toLocaleDateString();}}
 function shortOrderId(id){if(!id)return "";if(id.indexOf("cs_test_")===0||id.indexOf("cs_live_")===0)return "TPO-"+id.slice(-8);return id;}
 function newPacket(){return {changes:{},changesDir:{},changesCollapsed:true,mergedV2:true,lastYear:[],checklist:[],sheets:[],transcript:null,exports:[],uncertain:[],cpaReview:null,orders:[],priorCpa:{name:"",contact:"",note:""},payPacks:1,selectedOrderId:null,supportRequests:[],prioritySupport:false}}
 function statusText(s){return s==="uploaded"?tr("已上传","Uploaded","Cargado"):s==="na"?tr("不适用","Not applicable","No aplica"):s==="pending"?tr("待 transcript","Awaiting transcript","Pendiente de transcript"):tr("未开始","Not started","Sin comenzar");}
@@ -5709,7 +5710,7 @@ if(_demoPeek)_demoPeek.onclick=function(e){e.preventDefault();openDemo();};
 var _qvCard=$("quickVideoCard"),_qv=$("quickVideo"),_qvBtn=$("btnQuickVideo");
 if(_qvCard&&window.__tpoPickLang&&window.__tpoPickLang()==="zh"){_qvCard.classList.remove("hidden");}
 if(_qvBtn&&_qv)_qvBtn.onclick=function(){
-  _qvBtn.disabled=true;_qvBtn.textContent="加载中…";
+  _qvBtn.disabled=true;_qvBtn.textContent=t("加载中…");
   function loadVid(url,type,fallback){
     fetch(url).then(function(r){return r.text();}).then(function(b64){
       var bin=atob(b64.replace(/\s/g,""));var bytes=new Uint8Array(bin.length);
@@ -5718,7 +5719,7 @@ if(_qvBtn&&_qv)_qvBtn.onclick=function(){
       _qv.src=URL.createObjectURL(new Blob([bytes],{type:type}));
       _qvBtn.classList.add("hidden");
       var p=_qv.play();if(p&&p.catch)p.catch(function(){if(fallback)fallback();});
-    }).catch(function(){if(fallback)fallback();else{_qvBtn.disabled=false;_qvBtn.textContent="播放 15 秒速览";}});
+    }).catch(function(){if(fallback)fallback();else{_qvBtn.disabled=false;_qvBtn.textContent=t("播放 15 秒速览");}});
   }
   loadVid("media/demo-15s.txt?v=88","video/mp4",function(){loadVid("media/demo-15s-webm.txt?v=88","video/webm",null);});
 };
@@ -6324,7 +6325,7 @@ body.tpo-first #startCard .hero-cta{display:inline-block!important}
 .quick-video{margin:20px 0;background:#14213D;border-radius:16px;padding:18px;color:#fff}
 .quick-video .qv-title{font-size:18px;font-weight:700;margin:0 0 12px}
 .quick-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0B1016;border-radius:12px}
-.quick-video #btnQuickVideo{margin-top:12px;min-height:48px;padding:0 22px;border:0;border-radius:12px;background:#E8971F;color:#2A1B00;font-size:16px;font-weight:700;cursor:pointer}
+.quick-video #btnQuickVideo{margin-top:12px;min-height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.55);border-radius:12px;background:transparent;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
 .quick-video .qv-note{font-size:13px;color:#C7D2E4;margin:10px 0 0}
 </style>
 
