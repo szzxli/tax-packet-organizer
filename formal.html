@@ -1530,6 +1530,10 @@ function applyLang(lang){
       if(document.body.classList.contains("demo-open")){var pr=dv.play();if(pr&&pr.catch)pr.catch(function(){});}
     }
   }catch(e){}
+  try{
+    var qc=document.getElementById("quickVideoCard");
+    if(qc){qc.classList.toggle("hidden",lang!=="zh");var qv=document.getElementById("quickVideo");if(lang!=="zh"&&qv&&!qv.paused)qv.pause();}
+  }catch(e){}
   var btns=document.querySelectorAll("[data-lang-btn]");
   for(var j=0;j<btns.length;j++)btns[j].classList.toggle("active",btns[j].getAttribute("data-lang-btn")===lang);
   // 站外页（报名页）拿不到当前语言：把 lang 带进链接，那边才能给出对应语言的说明
@@ -6325,7 +6329,8 @@ body.tpo-first #startCard .hero-cta{display:inline-block!important}
 .quick-video{margin:20px 0;background:#14213D;border-radius:16px;padding:18px;color:#fff}
 .quick-video .qv-title{font-size:18px;font-weight:700;margin:0 0 12px}
 .quick-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0B1016;border-radius:12px}
-.quick-video #btnQuickVideo{margin-top:12px;min-height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.55);border-radius:12px;background:transparent;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.quick-video #btnQuickVideo{margin-top:12px;min-height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.55)!important;border-radius:12px;background:transparent!important;color:#fff!important;font-size:15px;font-weight:600;cursor:pointer}
+.quick-video #btnQuickVideo:hover{background:rgba(255,255,255,.12)!important}
 .quick-video .qv-note{font-size:13px;color:#C7D2E4;margin:10px 0 0}
 </style>
 
