@@ -657,7 +657,7 @@ body:not(.lean-open) #faqCard,body:not(.lean-open) #supportCard{display:none!imp
 
 <div class="quick-video no-print hidden" id="quickVideoCard">
 <p class="qv-title">15 秒速览</p>
-<video id="quickVideo" controls playsinline preload="none"></video>
+<video id="quickVideo" playsinline preload="none" title="播放 15 秒速览"></video>
 <button type="button" id="btnQuickVideo" class="secondary">播放 15 秒速览</button>
 <p class="qv-note">原 22 秒演示还在下面。</p>
 </div>
@@ -5713,20 +5713,21 @@ function openDemo(){
 if(_demoPeek)_demoPeek.onclick=function(e){e.preventDefault();openDemo();};
 var _qvCard=$("quickVideoCard"),_qv=$("quickVideo"),_qvBtn=$("btnQuickVideo");
 if(_qvCard&&window.__tpoPickLang&&window.__tpoPickLang()==="zh"){_qvCard.classList.remove("hidden");}
-if(_qvBtn&&_qv)_qvBtn.onclick=function(){
+function loadQuickVideo(){if(!_qvBtn||!_qv||_qvBtn.disabled)return;
   _qvBtn.disabled=true;_qvBtn.textContent=t("加载中…");
   function loadVid(url,type,fallback){
     fetch(url).then(function(r){return r.text();}).then(function(b64){
       var bin=atob(b64.replace(/\s/g,""));var bytes=new Uint8Array(bin.length);
       for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
       _qv.onerror=function(){if(fallback)fallback();};
-      _qv.src=URL.createObjectURL(new Blob([bytes],{type:type}));
+      _qv.src=URL.createObjectURL(new Blob([bytes],{type:type}));_qv.controls=true;
       _qvBtn.classList.add("hidden");
       var p=_qv.play();if(p&&p.catch)p.catch(function(){if(fallback)fallback();});
     }).catch(function(){if(fallback)fallback();else{_qvBtn.disabled=false;_qvBtn.textContent=t("播放 15 秒速览");}});
   }
   loadVid("media/demo-15s.txt?v=88","video/mp4",function(){loadVid("media/demo-15s-webm.txt?v=88","video/webm",null);});
-};
+}
+ if(_qvBtn&&_qv){_qvBtn.onclick=loadQuickVideo;_qv.addEventListener("click",function(){if(!_qv.currentSrc&&!_qv.src)loadQuickVideo();});}
 var _heroDemo=$("btnHeroDemo");
 if(_heroDemo)_heroDemo.onclick=function(e){e.preventDefault();openDemo();};
 var _heroGo=$("btnHeroGo");
@@ -6328,7 +6329,7 @@ body.tpo-first #startCard .hero-cta{display:inline-block!important}
 }
 .quick-video{margin:20px 0;background:#14213D;border-radius:16px;padding:18px;color:#fff}
 .quick-video .qv-title{font-size:18px;font-weight:700;margin:0 0 12px}
-.quick-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0B1016;border-radius:12px}
+.quick-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0B1016;border-radius:12px;cursor:pointer}
 .quick-video #btnQuickVideo{margin-top:12px;min-height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.55)!important;border-radius:12px;background:transparent!important;color:#fff!important;font-size:15px;font-weight:600;cursor:pointer}
 .quick-video #btnQuickVideo:hover{background:rgba(255,255,255,.12)!important}
 .quick-video .qv-note{font-size:13px;color:#C7D2E4;margin:10px 0 0}
