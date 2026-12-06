@@ -20,7 +20,8 @@ const sandbox = {
   parseFloat,
   isFinite,
   JSON,
-  Date,
+  // 时钟钉在 NOW_NEW（2026-11-15）：事件角标 14 天、开放期窗口都按日期算，不钉住测试会随日历过期
+  Date: (() => { const C = Date.UTC(2026, 10, 15); class D extends Date { constructor(...a) { a.length ? super(...a) : super(C); } static now() { return C; } } return D; })(),
   localStorage: {
     getItem: (k) => (k in store ? store[k] : null),
     setItem: (k, v) => { store[k] = String(v); },

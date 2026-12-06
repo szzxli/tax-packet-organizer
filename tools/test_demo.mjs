@@ -305,6 +305,7 @@ await withChrome(async (cdp) => {
       });
       check("可点入口固定这几处：页头报名与登录/注册、位置卡里的滑块与换成你的数、生成、看演示、样例开关、订阅、五行与两处出处折叠（手机上不再有桥接按钮）：" + tag, () => {
         const want = ["A", "btnHeadAuth", "btnMake", "btnDemoPeek", "demo-try-btn", "demo-try-btn", "demo-try-btn", "demoSub", "demoIncome", "btnPosGo", "SUMMARY", "SUMMARY"];
+        if (lang === "zh") want.push("btnQuickVideo"); // 15 秒速览只在中文版出，按钮是次要样式
         assert.deepEqual(geo.entries.map((e) => e.split(":")[0]).sort(), want.slice().sort(), "入口：" + geo.entries.join(" / "));
       });
       check("卡片内一颗醒目按钮（订阅）+ 出处折叠：" + tag, () => {
