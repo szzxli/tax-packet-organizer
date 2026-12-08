@@ -232,19 +232,19 @@ check("CSV：中/英/西三套表头都是 16 列，英文与西语无汉字，�
   assert.equal(cols(esMatch)[15], "Nombre de archivo sugerido", "西语建议文件名列不对");
 });
 
-check("CSV 文件名带语言且为英文名", () => {
-  assert.match(html, /a\.download="checklist_"\+\(LANG==="zh"\?"zh":LANG\)\+"\.csv"/);
+check("CSV 文件名与 PDF 用同一套规范名（税年_税务整理_姓名）", () => {
+  assert.match(html, /a\.download=exportFileName\("csv"\)/);
 });
 
-check("PDF / 报告打印前把文件名设成英文，打印完还原", () => {
-  assert.match(html, /var printTitle=tr\("checklist_zh","checklist_en","checklist_es"\)/);
+check("PDF / 报告打印前把文件名设成规范名，打印预览关掉后还原", () => {
+  assert.match(html, /var printTitle=exportBaseName\(\)/);
   assert.match(html, /document\.title=printTitle/);
   assert.match(html, /document\.title=tr\("report_zh","report_en","report_es"\)/);
-  assert.match(html, /setTimeout\(function\(\)\{document\.title=oldTitle;\},0\)/);
+  assert.match(html, /window\.addEventListener\("afterprint",restoreTitle\)/);
 });
 
 check("PDF 正文的标题/表头/免责句都走 tr()，中文原样保留", () => {
-  for (const zh of ["报税包整理清单 · 明细", "报税材料包 · 交得出去", "今年预估报税表草稿", "IRS 对照提醒（基础版）", "复核签字（会计师或本人）：", "本包只整理材料，不算税、不报税、不给税务结论"]) {
+  for (const zh of ["报税包整理清单 · 明细", "报税材料包 · 交得出去", "今年预估报税表草稿", "IRS 对照提醒（基础版）", "CPA 复核签字", "只做资料归类：不做报税、不计税、不提供税务建议", "平台不签字、不替代 CPA"]) {
     assert.ok(html.includes(zh), "中文原文丢了：" + zh);
   }
   assert.match(html, /tr\("报税包整理清单 · 明细","Tax packet checklist · details"/);

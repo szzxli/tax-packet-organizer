@@ -277,6 +277,10 @@ select option{background:#0f141b;color:#e6edf3}
 .cover-qbox h3{margin:0 0 8px;font-size:15px}
 .cover-qbox ol{margin:0;padding-left:20px;font-size:14px;line-height:1.8}
 .cover-sign{border-top:1px solid #dbe5ec;padding-top:12px;margin-top:24px;font-size:13px;color:#35546c}
+.cover-boundary{border:1px solid #e0a8a8;background:#fdecea;color:#7d1b1f;border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0 14px}
+.export-name{margin:12px 0 4px;padding:12px 14px;border:1px dashed #c3ccd6;border-radius:10px;background:#f8fafc}
+.export-name label{margin-top:0}
+.export-name input{max-width:320px}
 .detail-page h1{font-size:22px}
 .return-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .return-count{font-size:26px;font-weight:800;color:#16324f;margin:2px 0 4px;font-variant-numeric:tabular-nums}
@@ -930,6 +934,8 @@ body:not(.lean-open) #faqCard,body:not(.lean-open) #supportCard{display:none!imp
 <div class="card">
 <h2>导出：一份能交出去的清单</h2>
 <p class="muted small">没做完也能先导出，缺项会列在清单里，导出后继续补。三份导出均含你确认的证据数字与核对状态，均不含社保号，均不锁任何一家报税软件：<b>CSV</b> 是通用表格，可直接用 Excel / Google Sheets 打开，也可导入会计师自己的报税软件，含确认数字与核对列；<b>JSON</b> 是机器可读清单，含预估草稿汇总与 IRS 对照提醒；<b>PDF</b> 是打印版，汇总在前、清单在后，末尾带会计师审核签字栏。导出的是清单与确认数字，文件原件由你另外经会计师门户 / 邮件发给会计师。会计师的工作只是审核确认并签字（以打印版签字栏手签为准），平台不抽报税费、不替代签字；发送记录由你标记，不代表 CPA 已确认。</p>
+<div id="exportHead"></div>
+<p><button id="btnPrint">下载清单 PDF</button></p><details><summary class="small">更多格式（CSV / JSON）</summary><p><button id="btnExportCsv" class="secondary">下载通用表格（CSV）</button> <button id="btnExportJson" class="secondary">下载机器可读清单（JSON）</button></p></details>
 <div class="notice" id="checkPanel">
 <h3>交付前总核对</h3>
 <p class="small" id="checkSummary">还有 0 项没核对；导出不受影响。</p>
@@ -942,7 +948,7 @@ body:not(.lean-open) #faqCard,body:not(.lean-open) #supportCard{display:none!imp
 <p><button type="button" id="btnCheck">交付前总核对</button> <span id="checkMsg" class="small"></span></p>
 <div id="checkReport"></div>
 </div>
-<p><button id="btnPrint">下载清单 PDF</button></p><details><summary class="small">更多格式（CSV / JSON）</summary><p><button id="btnExportCsv" class="secondary">下载通用表格（CSV）</button> <button id="btnExportJson" class="secondary">下载机器可读清单（JSON）</button></p></details>
+<p class="small muted" id="checkPanelHint">交付前总核对是季票功能（内测期免费）；它只出报告，不影响上面的三个导出按钮——导出永远免费、不用登录。</p>
 <div id="renameBox" class="no-print"></div>
 <div id="exportSaveGuide" class="notice hidden"><b>已导出。</b> 注册免费账号可保存进度、换设备继续，清单会自动带入。 <button type="button" id="btnGuideSave" class="secondary">保存进度 / 换设备继续</button> <button type="button" id="btnGuideClose" class="secondary" aria-label="关闭提示" data-i18n-aria="关闭提示">关闭</button></div>
 <p class="small hidden" id="saveToAccountLine">不用注册也能导出。想保存进度、换设备继续？ <button type="button" id="btnSaveToAccount" class="secondary">保存进度 / 换设备继续</button></p>
@@ -1289,6 +1295,7 @@ Object.assign(I18N,{
 "先领取季票，再核对。":{"en":"Claim the season pass first, then run the check.","es":"Reclame el pase de temporada primero y luego haga la verificación."},
 "影响你清单的变化，目前只在本页显示，不发邮件、不推送；也不会在你不知情时改你的包。":{"en":"Changes that affect your checklist are shown on this page only — no email, no push notifications; and we never change your packet without you knowing.","es":"Los cambios que afectan su lista se muestran solo en esta página: sin correo ni notificaciones; y nunca cambiaremos su paquete sin que usted lo sepa."},
 "下载清单 PDF":{"en":"Download the checklist PDF","es":"Descargar la lista en PDF"},
+"交付前总核对是季票功能（内测期免费）；它只出报告，不影响上面的三个导出按钮——导出永远免费、不用登录。":{"en":"The pre-delivery check is a season-pass feature (free during beta). It only produces a report; it never affects the three export buttons above — export is always free and needs no login.","es":"La verificación previa es una función del pase de temporada (gratis durante la beta). Solo genera un informe y nunca afecta a los tres botones de exportación de arriba: exportar es siempre gratis y no requiere iniciar sesión."},
 "到期不续":{"en":"Don't renew","es":"No renovar"},
 "有效期到 2027 年 10 月 15 日，到期不续，不会自动扣费。":{"en":"Valid until October 15, 2027 — no renewal, and no automatic charge.","es":"Válido hasta el 15 de octubre de 2027: sin renovación ni cargo automático."},
 "已设为到期不续（有效期到 2027 年 10 月 15 日）。":{"en":" Set to not renew (valid until October 15, 2027).","es":" Configurado para no renovar (válido hasta el 15 de octubre de 2027)."}
@@ -2924,7 +2931,7 @@ function applyLean(){
   var lk=$("leanLink");
   if(lk)lk.onclick=function(e){e.preventDefault();document.body.classList.toggle("lean-open");applyLean();};
 }
-function renderAll(){var fns=[renderChanges,renderLast,renderMerged,renderStd,renderQuick,renderExports,renderRenameBox,renderCpa,renderDraft,renderCommuteRules,renderWarnings,renderSubStatus,renderPlanCards,renderOrders,renderPriorCpa,renderReminders,renderProbe,renderDeep,renderSnaps,renderPriority,renderCheckSummary,renderMiss,renderDue,renderReturnState,renderForeign,renderPricing,renderDemo,applyCollapse,syncNavChrome];for(var i=0;i<fns.length;i++){try{fns[i]();}catch(e){try{console.error("render",fns[i].name,e);}catch(_){}}}try{renderStickyProgress();}catch(e){}try{renderHero();}catch(e){}try{renderFollowUp();}catch(e){}try{applyOrganizeStep();}catch(e){}try{applyLean();}catch(e){}}
+function renderAll(){var fns=[renderChanges,renderLast,renderMerged,renderStd,renderQuick,renderExports,renderRenameBox,renderExportName,renderCpa,renderDraft,renderCommuteRules,renderWarnings,renderSubStatus,renderPlanCards,renderOrders,renderPriorCpa,renderReminders,renderProbe,renderDeep,renderSnaps,renderPriority,renderCheckSummary,renderMiss,renderDue,renderReturnState,renderForeign,renderPricing,renderDemo,applyCollapse,syncNavChrome];for(var i=0;i<fns.length;i++){try{fns[i]();}catch(e){try{console.error("render",fns[i].name,e);}catch(_){}}}try{renderStickyProgress();}catch(e){}try{renderHero();}catch(e){}try{renderFollowUp();}catch(e){}try{applyOrganizeStep();}catch(e){}try{applyLean();}catch(e){}}
 function secKeyFromH2(t){
   if(t.indexOf("州税范围")>=0)return "s3b";
   if(t.indexOf("去年有什么")>=0)return "s3";
@@ -5254,7 +5261,7 @@ document.querySelectorAll("[data-addsheet]").forEach(function(b){
     savePacket();renderAll();
   };
 });
-function csvCell(v){var s=String(v==null?"":v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function csvCell(v){var s=exScrub(v==null?"":v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
 // SEMANTIC_NAME_START · 导出文件名：税年_表类型_付款方，会计师一眼认得出哪张表。
 // 原件不上传也不改名，这里给的是「发出去之前照这个改名」的名字，三份导出一致。
 var SEM_CODE_SPECIAL={"FinCEN 114 (FBAR)":"FBAR","房产税单":"PropertyTax","医疗收据":"Medical","捐赠收据":"Donation","预估税":"EstimatedTax","延期缴款":"Extension","IRS/州通知":"IRSNotice","州税":"StateTax","变化证明":"SupportDoc","不确定事项":"Question"};
@@ -5266,7 +5273,7 @@ function semFormCode(form){
   return words.map(function(w){return /^[0-9]/.test(w)?w.toUpperCase():(w.charAt(0).toUpperCase()+w.slice(1));}).join("");
 }
 function semSlug(v,fallback){
-  var s=String(v==null?"":v).trim().replace(/[\\/:*?"<>|]/g," ").replace(/[（(][^)）]*[)）]/g," ");
+  var s=exScrub(String(v==null?"":v)).trim().replace(/[\\/:*?"<>|]/g," ").replace(/[（(][^)）]*[)）]/g," ");
   s=s.replace(/[^0-9A-Za-z\u4e00-\u9fff]+/g," ").split(/\s+/).filter(Boolean).map(function(w){return w.charAt(0).toUpperCase()+w.slice(1);}).join("");
   if(!s)return fallback||"NoPayer";
   return s.slice(0,40);
@@ -5302,7 +5309,7 @@ function semNameById(){var m={};semanticMap().forEach(function(r){m[r.id]=r.to;}
 function renameTableHtml(){
   var map=semanticMap();
   if(!map.length)return "";
-  return "<h2>"+tr("导出文件命名对照（照这个改名再发）","File naming map (rename before sending)","Mapa de nombres (renombre antes de enviar)")+"</h2><table><tr><th>"+tr("原文件名","Original name","Nombre original")+"</th><th>"+tr("建议文件名","Suggested name","Nombre sugerido")+"</th></tr>"+map.map(function(r){return "<tr><td>"+esc(r.from)+"</td><td>"+esc(r.to)+"</td></tr>";}).join("")+"</table>";
+  return "<h2>"+tr("导出文件命名对照（照这个改名再发）","File naming map (rename before sending)","Mapa de nombres (renombre antes de enviar)")+"</h2><table><tr><th>"+tr("原文件名","Original name","Nombre original")+"</th><th>"+tr("建议文件名","Suggested name","Nombre sugerido")+"</th></tr>"+map.map(function(r){return "<tr><td>"+esc(exScrub(r.from))+"</td><td>"+esc(r.to)+"</td></tr>";}).join("")+"</table>";
 }
 function renderRenameBox(){
   var box=$("renameBox");if(!box||!packet)return;
@@ -5311,11 +5318,11 @@ function renderRenameBox(){
   box.innerHTML="<h3>"+esc(tr("导出文件命名对照（照这个改名再发）","File naming map (rename before sending)","Mapa de nombres (renombre antes de enviar)"))+"</h3>"
     +"<p class='small muted'>"+esc(tr("按「税年_表类型_付款方」自动生成。原件仍在你本机，我们只改名不存原件；三份导出用的是同一套名字。","Generated as year_form_payer. The originals stay on your device — we only suggest names, never store the files; all three exports use the same names.","Se generan como año_formulario_pagador. Los originales siguen en su dispositivo: solo sugerimos nombres, no guardamos archivos; las tres exportaciones usan los mismos nombres."))+"</p>"
     +"<table><tr><th>"+esc(tr("原文件名","Original name","Nombre original"))+"</th><th>"+esc(tr("建议文件名","Suggested name","Nombre sugerido"))+"</th></tr>"
-    +map.map(function(r){return "<tr><td class='small'>"+esc(r.from)+"</td><td class='small'><b>"+esc(r.to)+"</b></td></tr>";}).join("")+"</table>"
+    +map.map(function(r){return "<tr><td class='small'>"+esc(exScrub(r.from))+"</td><td class='small'><b>"+esc(r.to)+"</b></td></tr>";}).join("")+"</table>"
     +"<p><button type='button' id='btnCopyRename' class='secondary'>"+esc(tr("复制改名对照","Copy the naming map","Copiar el mapa"))+"</button> <span class='small' id='renameMsg'></span></p>";
   var b=$("btnCopyRename");
   if(b)b.onclick=function(){
-    var txt=map.map(function(r){return r.from+" → "+r.to;}).join("\n");
+    var txt=map.map(function(r){return exScrub(r.from)+" → "+r.to;}).join("\n");
     var msg=$("renameMsg");
     function ok(){if(msg)msg.textContent=tr("已复制。","Copied.","Copiado.");}
     function fail(){if(msg)msg.textContent=tr("复制没成功，请手动选中表格。","Copy failed — select the table manually.","No se pudo copiar; seleccione la tabla manualmente.");}
@@ -5323,6 +5330,44 @@ function renderRenameBox(){
   };
 }
 // SEMANTIC_NAME_END
+// EXPORT_NAME_START · 导出文件名：税年_税务整理_姓名，三种格式共用一套。姓名只存本机，不进清单、不上传、不写进导出内容。
+var EXPORT_NAME_KEY="tpo_export_name";
+function exportLocalName(){try{return String(localStorage.getItem(EXPORT_NAME_KEY)||"").trim().slice(0,24);}catch(e){return "";}}
+function setExportLocalName(v){try{var s=String(v==null?"":v).trim().slice(0,24);if(s)localStorage.setItem(EXPORT_NAME_KEY,s);else localStorage.removeItem(EXPORT_NAME_KEY);}catch(e){}}
+function exportNameSafe(v){
+  var s=String(v==null?"":v).replace(/[\u0000-\u001f]/g,"").replace(/[\\/:*?"<>|]/g,"-").replace(/[<>]/g,"").replace(/\.{2,}/g,".").replace(/\s+/g,"-").replace(/^[.\-]+|[.\-]+$/g,"");
+  return s.slice(0,24);
+}
+function exportDocLabel(){return tr("税务整理","Tax-Packet","Paquete-Fiscal");}
+function exportBaseName(){
+  var parts=[String(semTaxYear()),exportDocLabel()];
+  var n=exportNameSafe(exportLocalName());
+  if(n)parts.push(n);
+  return parts.join("_");
+}
+function exportFileName(ext){return exportBaseName()+"."+String(ext||"pdf").replace(/^\./,"");}
+function renderExportHead(){
+  var box=$("exportHead");if(!box)return;
+  if(box.getAttribute("data-lang")===LANG&&$("exportName"))return;
+  box.innerHTML="<div class='notice ok' id='freeExportNotice'><b>"+tr("导出永久免费","Export is free, always","Exportar es gratis, siempre")+"</b> — "+tr("不用登录、不用领季票、没有付费墙；下面三种格式都能直接下载，不看你有没有订阅。","No login, no season pass, no paywall: all three formats download directly, whatever your subscription status.","Sin inicio de sesión, sin pase y sin muro de pago: los tres formatos se descargan directamente, sin importar su suscripción.")+"</div>"
+   +"<div class='notice warn' id='boundaryNotice'><b>"+tr("只做资料归类","Organization only","Solo organización")+"</b> — "+tr("本工具不做报税、不计税、不提供税务建议；导出结果须由 CPA 核实，不能直接拿去申报。","This tool does not file returns, calculate tax, or give tax advice. Your CPA must verify the exported packet before it is used, and it cannot be filed as-is.","Esta herramienta no presenta declaraciones, no calcula impuestos ni da asesoría fiscal. Su CPA debe verificar el paquete exportado antes de usarlo y no puede presentarse tal cual.")+"</div>"
+   +"<div class='export-name' id='exportNameRow'><label for='exportName'>"+tr("导出文件名里的姓名（可留空）","Name in the export file name (optional)","Nombre en el archivo exportado (opcional)")+"</label><input id='exportName' maxlength='24' autocomplete='off' placeholder='"+tr("例如：李军","e.g. Jun Li","p. ej. Jun Li")+"'><p class='small muted'>"+tr("只用来给文件命名，存在这台浏览器里；不进清单、不上传、不写进导出内容。","Used only to name the file and stored in this browser. It never enters the checklist, the upload, or the exported content.","Solo se usa para nombrar el archivo y se guarda en este navegador. Nunca entra en la lista, la carga ni el contenido exportado.")+"</p><p class='small'><b>"+tr("当前导出名：","File name: ","Nombre del archivo: ")+"</b><span id='exportNamePreview'>"+esc(exportFileName("pdf"))+"</span></p></div>";
+  var inp=$("exportName");
+  if(inp){inp.value=exportLocalName();inp.oninput=function(){setExportLocalName(this.value);var p=$("exportNamePreview");if(p)p.textContent=exportFileName("pdf");};}
+  box.setAttribute("data-lang",LANG);
+}
+function renderExportName(){renderExportHead();var p=$("exportNamePreview");if(p)p.textContent=exportFileName("pdf");}
+// EXPORT_SCRUB_START · 导出前统一抹掉社保号：文件名、付款方、备注里都可能被用户写进去。
+var EXPORT_SSN_RE=/(^|[^\d])(\d{3})[-\u2013\u2014 ](\d{2})[-\u2013\u2014 ](\d{4})(?![\d])/g;
+function exScrub(v){return String(v==null?"":v).replace(EXPORT_SSN_RE,function(m,p){return p+"***-**-****";});}
+function exScrubDeep(v){
+  if(Array.isArray(v))return v.map(exScrubDeep);
+  if(v&&typeof v==="object"){var o={};Object.keys(v).forEach(function(k){o[k]=exScrubDeep(v[k]);});return o;}
+  if(typeof v==="string")return exScrub(v);
+  return v;
+}
+// EXPORT_SCRUB_END
+// EXPORT_NAME_END
 $("btnExportCsv").onclick=function(){
   var head=LANG==="zh"
     ?["序号","表类型","付款方","今年需备文件","状态","不适用原因","文件名","是否今年新增","备注","确认数字类别","确认数字金额","证据来源","凭证核对","表格数","核对结果","建议文件名"]
@@ -5339,7 +5384,7 @@ $("btnExportCsv").onclick=function(){
     });
   });
   var blob=new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="checklist_"+(LANG==="zh"?"zh":LANG)+".csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=exportFileName("csv");a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
   packet.exports.push(new Date().toLocaleString()+tr(" 导出通用表格 CSV（"," CSV export ("," exportación CSV (")+packet.checklist.length+tr(" 项）"," items)",") elementos)"));savePacket();renderExports();
   track("export",{format:"csv"});track("export_done",{format:"csv"});flowExport("csv");showExportGuide();
 };
@@ -5530,9 +5575,9 @@ $("btnSupportSend").onclick=function(){if(isGuest()){showAuth();return;}
 };
 $("btnExportJson").onclick=function(){
   var semMap=semNameById();
-  var data={tool:"ClearToFile 可交 V1",format_version:"1.0",formats:["CSV（通用表格，可导入 Excel / 报税软件）","JSON（机器可读清单）","PDF（打印版，含会计师审核签字栏）"],exported_at:new Date().toISOString(),account:currentUser,changes:packet.changes,change_dir:packet.changesDir||{},last_year:packet.lastYear,checklist:packet.checklist.map(function(it){return {form:it.form,payer:it.payer,request:it.request,form_display:exRowTitle(it),request_display:requestLabel(it.request),status:it.status,status_text:statusText(it.status),reason:it.reason||"",file_name:it.fileName||"",file_name_semantic:semMap[it.id]||"",is_new_this_year:!!it.isNew,transcript_note:it.transcriptNote||"",figure:it.figure?{category:it.figure.cat,amount_cents:it.figure.cents,amount_display:fmtMoney(it.figure.cents),source:it.figure.source||""}:null,voucher_checked:!!it.voucherChecked,form_amount_cents:it.formAmountCents!=null?it.formAmountCents:null,form_amount_display:it.formAmountCents!=null?fmtMoney(it.formAmountCents):null,match_status:matchStatus(it),kind:it.kind||null,costs:(it.costs||[]).map(function(e){return {label:e.custom?(e.customLabel||"其他"):e.label,amount_cents:e.cents,amount_display:e.cents==null?null:fmtMoney(e.cents)}})}}),rename_map:semanticMap().map(function(r){return {original:r.from,suggested:r.to};}),draft_estimate:{lines:draftLines().map(function(it){return {form:it.form,payer:it.payer,category:it.figure.cat,amount_cents:it.figure.cents,amount_display:fmtMoney(it.figure.cents),source:it.figure.source||"",voucher_checked:!!it.voucherChecked,form_amount_display:it.formAmountCents!=null?fmtMoney(it.formAmountCents):null,match_status:matchStatus(it)}}),totals_by_category:(function(){var o={};var t=draftTotals();Object.keys(t.byCat).forEach(function(c){o[c]=fmtMoney(t.byCat[c]);});return o;})(),grand_total_display:fmtMoney(draftTotals().grand),counts:{figures:draftLines().length,voucher_checked:draftLines().filter(function(it){return it.voucherChecked}).length,form_matched:draftLines().filter(function(it){return it.formAmountCents!=null&&it.formAmountCents===it.figure.cents}).length,form_mismatched:draftLines().filter(function(it){return it.formAmountCents!=null&&it.formAmountCents!==it.figure.cents}).length},label:"预估草稿，非申报表，须 CPA 对照凭证与表格数核对"},warnings:computeWarnings(),prior_cpa:packet.priorCpa||null,transcript:packet.transcript,cpa_review:packet.cpaReview||null,disclaimer:"只整理、不算税、不报税、不给税务结论。不确定事项的追问回答（含量额）只存你的账号，不进导出文件。发送记录由用户标记，不代表 CPA 已签字确认；CPA 签字以打印版签字栏手签为准，平台不抽报税费、不替代签字。预估草稿金额为用户确认的证据数字，非申报表，须 CPA 对照凭证与表格数核对；IRS 对照提醒只作请核对提醒，不代表 IRS 已认定任何问题；工具不提取、不保存社保号。去年会计师信息由客户自填，平台不验证、不背书。收入填报数字为用户自填草稿，须CPA核对。"};
-  var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="tax-packet-checklist.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+  var data={tool:"ClearToFile 可交 V1",format_version:"1.0",formats:["CSV（通用表格，可导入 Excel / 报税软件）","JSON（机器可读清单）","PDF（打印版，含会计师审核签字栏）"],exported_at:new Date().toISOString(),account:currentUser,changes:packet.changes,change_dir:packet.changesDir||{},last_year:packet.lastYear,checklist:packet.checklist.map(function(it){return {form:it.form,payer:it.payer,request:it.request,form_display:exRowTitle(it),request_display:requestLabel(it.request),status:it.status,status_text:statusText(it.status),reason:it.reason||"",file_name:it.fileName||"",file_name_semantic:semMap[it.id]||"",is_new_this_year:!!it.isNew,transcript_note:it.transcriptNote||"",figure:it.figure?{category:it.figure.cat,amount_cents:it.figure.cents,amount_display:fmtMoney(it.figure.cents),source:it.figure.source||""}:null,voucher_checked:!!it.voucherChecked,form_amount_cents:it.formAmountCents!=null?it.formAmountCents:null,form_amount_display:it.formAmountCents!=null?fmtMoney(it.formAmountCents):null,match_status:matchStatus(it),kind:it.kind||null,costs:(it.costs||[]).map(function(e){return {label:e.custom?(e.customLabel||"其他"):e.label,amount_cents:e.cents,amount_display:e.cents==null?null:fmtMoney(e.cents)}})}}),rename_map:semanticMap().map(function(r){return {original:r.from,suggested:r.to};}),draft_estimate:{lines:draftLines().map(function(it){return {form:it.form,payer:it.payer,category:it.figure.cat,amount_cents:it.figure.cents,amount_display:fmtMoney(it.figure.cents),source:it.figure.source||"",voucher_checked:!!it.voucherChecked,form_amount_display:it.formAmountCents!=null?fmtMoney(it.formAmountCents):null,match_status:matchStatus(it)}}),totals_by_category:(function(){var o={};var t=draftTotals();Object.keys(t.byCat).forEach(function(c){o[c]=fmtMoney(t.byCat[c]);});return o;})(),grand_total_display:fmtMoney(draftTotals().grand),counts:{figures:draftLines().length,voucher_checked:draftLines().filter(function(it){return it.voucherChecked}).length,form_matched:draftLines().filter(function(it){return it.formAmountCents!=null&&it.formAmountCents===it.figure.cents}).length,form_mismatched:draftLines().filter(function(it){return it.formAmountCents!=null&&it.formAmountCents!==it.figure.cents}).length},label:"预估草稿，非申报表，须 CPA 对照凭证与表格数核对"},warnings:computeWarnings(),prior_cpa:packet.priorCpa||null,transcript:packet.transcript,cpa_review:packet.cpaReview||null,disclaimer:"只整理、不算税、不报税、不给税务结论。不确定事项的追问回答（含量额）只存你的账号，不进导出文件。发送记录由用户标记，不代表 CPA 已签字确认；CPA 签字以打印版签字栏手签为准，平台不抽报税费、不替代签字。预估草稿金额为用户确认的证据数字，非申报表，须 CPA 对照凭证与表格数核对；IRS 对照提醒只作请核对提醒，不代表 IRS 已认定任何问题；工具不提取、不保存社保号。去年会计师信息由客户自填，平台不验证、不背书。收入填报数字为用户自填草稿，须CPA核对。",export_file_name:exportFileName("json"),boundary:tr("只做资料归类：不做报税、不计税、不提供税务建议；导出结果须由 CPA 核实，不能直接拿去申报。","Organization only: this tool does not file returns, calculate tax, or give tax advice; your CPA must verify the export before use, and it cannot be filed as-is.","Solo organización: no presenta declaraciones, no calcula impuestos ni da asesoría fiscal; su CPA debe verificar la exportación antes de usarla y no puede presentarse tal cual."),cpa_review_block:{reviewer:"",firm:"",signature:"",date:"",checks:{figures_match_receipts:null,figures_match_forms:null,missing_items_known:null},note:"签字以打印版签字栏手签为准；平台不签字、不替代 CPA。"}};
+  var blob=new Blob([JSON.stringify(exScrubDeep(data),null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=exportFileName("json");a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
   packet.exports.push(new Date().toLocaleString()+" 导出机器可读清单 JSON（"+packet.checklist.length+" 项）");savePacket();renderExports();
   track("export",{format:"json"});track("export_done",{format:"json"});flowExport("json");showExportGuide();
 };
@@ -5648,12 +5693,22 @@ function coverHtml(){
     +"<p class='cover-kicker'>"+tr("报税材料包","Tax packet","Paquete fiscal")+"</p>"
     +"<h1>"+esc(taxYearLabel())+"</h1>"
     +"<p class='cover-big'>"+tr("已备 "+ready+" 项 · 待补 "+miss+" 项",ready+" ready · "+miss+" to gather",ready+" listos · "+miss+" por reunir")+"</p>"
+    +"<p class='cover-boundary'><b>"+tr("只做资料归类：不做报税、不计税、不提供税务建议；结果须由 CPA 核实。","Organization only: no filing, no tax calculation, no tax advice; a CPA must verify the result.","Solo organización: sin presentación, sin cálculo de impuestos, sin asesoría fiscal; un CPA debe verificar el resultado.")+"</b></p>"
     +"<div class='cover-qbox'><h3>"+tr("要确认的三件事","Three things to confirm","Tres cosas que confirmar")+"</h3>"+qHtml+"<p class='small'>"+tr("自己报税就按这三条核对；交给会计师就把这三条问清楚。","If you file yourself, check these three; if you hand it to your accountant, ask them these three.","Si declara usted mismo, revise estas tres; si lo entrega a su contador, pregúntele estas tres.")+"</p></div>"
     +"</div><div class='cover-sign'>"
     +"<p>"+cpa+"</p>"
-    +"<p><b>"+tr("复核签字（会计师或本人）：","Reviewed and signed (accountant or yourself):","Revisado y firmado (contador o usted mismo):")+"</b>________________　　<b>"+tr("日期：","Date:","Fecha:")+"</b>________________</p>"
-    +"<p class='small'>"+tr("本包只整理材料，不算税、不报税、不给税务结论；金额为用户确认的证据数字，须复核人对照凭证与表格数核对；不含社保号。","This packet only organizes documents. It does not calculate tax, file a return, or give tax advice. Amounts are evidence figures confirmed by the user and must be checked against the receipts and the form figures by the reviewer. It contains no Social Security numbers.","Este paquete solo organiza documentos. No calcula impuestos, no presenta declaraciones ni da asesoría fiscal. Los montos son cifras de evidencia confirmadas por el usuario y el revisor debe cotejarlas con los comprobantes y las cifras de los formularios. No contiene números de Seguro Social.")+"</p>"
+    +"<h3>"+tr("CPA 复核签字","CPA review & signature","Revisión y firma del CPA")+"</h3>"
+    +"<p><b>"+tr("复核人 / 事务所：","Reviewer / firm: ","Revisor / firma: ")+"</b>____________________________</p>"
+    +"<p><b>"+tr("签字：","Signature: ","Firma: ")+"</b>________________　　<b>"+tr("日期：","Date: ","Fecha: ")+"</b>____________</p>"
+    +"<p class='small'>"+tr("□ 数字已与凭证核对一致　□ 数字已与表格数核对一致　□ 缺项已知悉","[ ] figures match the receipts  [ ] figures match the form amounts  [ ] missing items acknowledged","[ ] cifras cotejadas con comprobantes  [ ] cifras cotejadas con los formularios  [ ] faltantes conocidos")+"</p>"
+    +"<p class='small'>"+tr("平台不签字、不替代 CPA；签字以本页手签为准。金额为用户确认的证据数字，须复核人对照凭证与表格数核对；不含社保号。","The platform does not sign and does not replace the CPA; the handwritten signature on this page is what counts. Amounts are evidence figures confirmed by the user and must be checked against the receipts and the form figures. It contains no Social Security numbers.","La plataforma no firma ni sustituye al CPA; vale la firma manuscrita de esta página. Los montos son cifras de evidencia confirmadas por el usuario y el revisor debe cotejarlas con los comprobantes y los formularios. No contiene números de Seguro Social.")+"</p>"
     +"</div></div>";
+}
+function printSignBlockHtml(){
+  return "<h2>"+tr("CPA 复核签字","CPA review & signature","Revisión y firma del CPA")+"</h2>"
+    +"<p>"+tr("复核人 / 事务所：","Reviewer / firm: ","Revisor / firma: ")+"____________________________　　"+tr("签字：","Signature: ","Firma: ")+"________________　　"+tr("日期：","Date: ","Fecha: ")+"____________</p>"
+    +"<p class='small'>"+tr("□ 数字已与凭证核对一致　□ 数字已与表格数核对一致　□ 缺项已知悉","[ ] figures match the receipts  [ ] figures match the form amounts  [ ] missing items acknowledged","[ ] cifras cotejadas con comprobantes  [ ] cifras cotejadas con los formularios  [ ] faltantes conocidos")+"</p>"
+    +"<p class='small'>"+tr("平台不签字、不替代 CPA；本包只整理材料，不算税、不报税、不给税务结论。","The platform does not sign and does not replace the CPA. This packet only organizes documents: no tax calculation, no filing, no tax advice.","La plataforma no firma ni sustituye al CPA. Este paquete solo organiza documentos: sin cálculo, sin presentación, sin asesoría fiscal.")+"</p>";
 }
 
 $("btnPrint").onclick=function(){
@@ -5681,15 +5736,21 @@ $("btnPrint").onclick=function(){
     +"<h2>"+tr("清单明细","Checklist details","Detalle de la lista")+"</h2><table><tr><th>#</th><th>"+tr("表","Form","Formulario")+"</th><th>"+tr("付款方","Payer","Pagador")+"</th><th>"+tr("今年需备文件","What to prepare this year","Qué preparar este año")+"</th><th>"+tr("状态","Status","Estado")+"</th><th>"+tr("原因/文件名","Reason / file name","Motivo / nombre del archivo")+"</th></tr>"+rows+"</table>"
     +renameTableHtml()
     +cpaBlock
+    +printSignBlockHtml()
     +"</div>";
-  var printTitle=tr("checklist_zh","checklist_en","checklist_es");
+  var printTitle=exportBaseName();
   $("printArea").innerHTML=coverHtml()+detail;
+  // 打印前统一抹掉社保号：正文任何一格写了，也带不出去。
+  try{var _w=document.createTreeWalker($("printArea"),NodeFilter.SHOW_TEXT,null),_n;while((_n=_w.nextNode())){_n.nodeValue=exScrub(_n.nodeValue);}}catch(eP){}
   packet.exports.push(new Date().toLocaleString()+tr(" 打印 / 另存为 PDF 清单（"," print / save as PDF (", " impresión / guardar como PDF (")+packet.checklist.length+tr(" 项）"," items)",") elementos)"));
   savePacket();renderExports();
   track("export",{format:"pdf"});track("export_done",{format:"pdf"});flowExport("pdf");showExportGuide();
   var oldTitle=document.title;document.title=printTitle;
+  function restoreTitle(){document.title=oldTitle;try{window.removeEventListener("afterprint",restoreTitle);}catch(eR){}}
+  try{window.addEventListener("afterprint",restoreTitle);}catch(eA){}
   window.print();
-  setTimeout(function(){document.title=oldTitle;},0);
+  // 打印预览关掉才恢复标题（保存 PDF 的文件名取自 document.title）；另设长时间兜底，防 afterprint 不触发。
+  setTimeout(restoreTitle,900000);
 };
 $("navOrganize").onclick=function(){showPage(1)};
 $("navSubscribe").onclick=function(){showPage(2)};

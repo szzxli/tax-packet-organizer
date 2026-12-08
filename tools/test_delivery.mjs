@@ -34,6 +34,8 @@ function check(name, fn) {
 
 // ---------- 语义化文件名 ----------
 const semBlock = slice("// SEMANTIC_NAME_START", "// SEMANTIC_NAME_END");
+// 命名前先抹社保号，所以要带上真实的抹号块
+const scrubBlock = slice("// EXPORT_SCRUB_START", "// EXPORT_SCRUB_END");
 
 function semSandbox(lang, rows) {
   const sb = {
@@ -45,6 +47,7 @@ function semSandbox(lang, rows) {
     rowTitle: (it) => it.title || it.form,
   };
   vm.createContext(sb);
+  vm.runInContext(scrubBlock, sb);
   vm.runInContext(semBlock, sb);
   return sb;
 }
@@ -87,6 +90,12 @@ check("同表同付款方第二份加 _2，名字不重复", () => {
   const sb = semSandbox("zh", rows);
   const map = sb.semanticMap();
   assert.equal(JSON.stringify(map.map((r) => r.to)), JSON.stringify(["2026_W2_EmployerA.pdf", "2026_W2_EmployerA_2.pdf"]));
+});
+
+check("付款方里写了社保号，导出名里不留数字串", () => {
+  const sb = semSandbox("zh");
+  const n = sb.semanticFileName({ form: "W-2", payer: "Acme Corp 123-45-6789", fileName: "a.pdf" });
+  assert.equal(n, "2026_W2_AcmeCorp.pdf", "社保号漏进导出名：" + n);
 });
 
 check("付款方里的路径符号被清掉，名字落不到别的目录", () => {
