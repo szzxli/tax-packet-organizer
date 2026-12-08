@@ -2,6 +2,7 @@
 // 验收：导出在真 Chrome 里跑一遍——免费可导、文件名规范、CPA 签字栏、SSN 不进导出。
 // 用本地静态服务加载 formal.html（api.js 的 API_BASE 为空 → 纯本机模式），不碰线上。
 // 跑法：node tools/test_export_e2e.mjs        （TPO_SHOT=1 时另存 1280 / 390 两张截图到临时目录）
+// 线上复验：TPO_URL=https://tax.ucplan.org node tools/test_export_e2e.mjs
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -140,8 +141,10 @@ function check(name, fn) {
 const SHOT_DIR = process.env.TPO_SHOT ? fs.mkdtempSync(path.join(os.tmpdir(), "tpo-shot-")) : null;
 
 const got = await withChrome(async (cdp) => {
-  const { srv, port } = await serve();
-  const base = "http://127.0.0.1:" + port;
+  // TPO_URL 指向线上时不再起本地服务，其余检查完全一致。
+  const LIVE = process.env.TPO_URL || "";
+  const { srv, port } = LIVE ? { srv: { close() {} }, port: 0 } : await serve();
+  const base = LIVE || "http://127.0.0.1:" + port;
   try {
     await cdp.send("Page.enable");
     await cdp.send("Page.navigate", { url: base + "/formal.html" });
