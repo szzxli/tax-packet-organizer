@@ -1171,6 +1171,7 @@ function evFlush(){
   }catch(e){}
 }
 function evPush(name){
+  try{if(/[?&]probe=1(&|$)/.test(location.search))return;}catch(eP){}
   if(!EV_NAMES[name])return;
   try{
     // 论坛那篇只带 ?ref=moonbbs：ref 当渠道，medium 记 ref。显式 utm 优先，绝不覆盖。
@@ -1189,7 +1190,7 @@ function flowDev(){try{return innerWidth<=600?"mobile":(innerWidth<=900?"tablet"
 function flowBucket(ms){if(ms<60000)return "0-1m";if(ms<180000)return "1-3m";if(ms<300000)return "3-5m";if(ms<600000)return "5-10m";if(ms<900000)return "10-15m";return "15mplus";}
 function flowRead(){try{return JSON.parse(sessionStorage.getItem("tpo_flow")||"null");}catch(e){return null;}}
 function flowSave(){try{sessionStorage.setItem("tpo_flow",JSON.stringify({t0:FLOW_T0,steps:FLOW_STEPS,exported:FLOW_EXPORTED}));}catch(e){}}
-function flowHit(k){try{fetch(COUNT_BASE+"/"+encodeURIComponent(k),{mode:"no-cors",keepalive:true}).catch(function(){});}catch(e){}}
+function flowHit(k){try{if(/[?&]probe=1(&|$)/.test(location.search))return;fetch(COUNT_BASE+"/"+encodeURIComponent(k),{mode:"no-cors",keepalive:true}).catch(function(){});}catch(e){}}
 function flowMark(n){
   n=Number(n)||0;if(n<1||n>5)return;
   if(FLOW_STEPS[n])return;
