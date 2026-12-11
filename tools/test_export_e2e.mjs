@@ -147,7 +147,24 @@ const got = await withChrome(async (cdp) => {
   const base = LIVE || "http://127.0.0.1:" + port;
   try {
     await cdp.send("Page.enable");
-    await cdp.send("Page.navigate", { url: base + "/formal.html" });
+    // ?probe=1 只管住 track.js／formal.html 的 track()；页面里还有一条不经 track 的
+    // 事件队列（evPush 写 D1、flowHit 写 abacus 漏斗），线上版未做 probe 判断。
+    // 线上复验时从网络层拦掉这两类上报，保证自测不计进到达与漏斗。
+    if (LIVE) {
+      await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
+        source: `(() => {
+          const f = window.fetch;
+          window.fetch = function (u) {
+            const s = typeof u === "string" ? u : (u && u.url) || "";
+            if (s.indexOf("/api/events") >= 0 || s.indexOf("abacus.jasoncameron.dev") >= 0) {
+              return Promise.resolve(new Response("{}", { status: 200 }));
+            }
+            return f.apply(this, arguments);
+          };
+        })();`,
+      });
+    }
+    await cdp.send("Page.navigate", { url: base + "/formal.html" + (LIVE ? "?probe=1" : "") });
     await sleep(1200);
     // 先在页面同源上下文里种数据，再重载：robots.txt 这类纯文本文档里 localStorage 是禁用的。
     await evalJs(cdp, SEED);
