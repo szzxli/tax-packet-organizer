@@ -39,6 +39,12 @@ const server = LIVE ? { listen(_p, _h, cb){ if (cb) cb(); }, address(){ return {
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = LIVE || ("http://127.0.0.1:" + server.address().port);
+// --live 下每一次导航都必须带 probe=1：线上页在 probe 下不写 open / 漏斗 / 页面事件，
+// 否则每跑一次 --live 就往线上塞新身份与一条 open（2026-12-15 的 5 条 direct 误计就是这么来的）。
+function liveUrl(u) {
+  if (LIVE && !/[?&]probe=1(&|$)/.test(u)) throw new Error("--live 导航缺 probe=1，会写线上事件：" + u);
+  return u;
+}
 
 class Cdp {
   constructor(url) { this.url = url; this.id = 0; this.waiting = new Map(); }
@@ -144,7 +150,7 @@ await withChrome(async (cdp) => {
     for (const lang of LANGS) {
       await cdp.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: true });
       await cdp.send("Page.enable");
-      await cdp.send("Page.navigate", { url: LIVE ? LIVE + "?lang=" + lang + "&probe=1" : base + "/formal.html?lang=" + lang + "&probe=1" });
+      await cdp.send("Page.navigate", { url: liveUrl(LIVE ? LIVE + "?lang=" + lang + "&probe=1" : base + "/formal.html?lang=" + lang + "&probe=1") });
       // 等规则图到齐再量：先出的是「规则图没读到」的占位行，量它会假红
       for (let i = 0; i < 80; i++) {
         await sleep(120);
@@ -522,8 +528,10 @@ const probeRes = await withChrome(async (cdp) => {
   await cdp.send("Page.enable");
   const paths = LIVE ? [LIVE.split("?")[0]] : [base + "/formal.html"];
   const out = {};
-  for (const [key, q] of [["probe", "?lang=zh&probe=1"], ["plain", "?lang=zh"]]) {
-    await cdp.send("Page.navigate", { url: paths[0] + q });
+  // 线上不跑 plain 对照：无 probe 的载入会往线上写一条 open；正常访问记一条这条断言只在本地跑。
+  const cases = LIVE ? [["probe", "?lang=zh&probe=1"]] : [["probe", "?lang=zh&probe=1"], ["plain", "?lang=zh"]];
+  for (const [key, q] of cases) {
+    await cdp.send("Page.navigate", { url: liveUrl(paths[0] + q) });
     for (let i = 0; i < 80; i++) {
       await sleep(120);
       const r = await cdp.send("Runtime.evaluate", { returnByValue: true, expression: 'document.readyState==="complete" && document.getElementById("demoRows") && document.getElementById("demoRows").children.length===5' });
@@ -539,9 +547,9 @@ const probeRes = await withChrome(async (cdp) => {
   return out;
 });
 
-check("探针开关：?probe=1 拖完不记账，正常访问记一条", () => {
+check("探针开关：?probe=1 拖完不记账" + (LIVE ? "（线上只跑 probe，不跑无 probe 对照）" : "，正常访问记一条"), () => {
   assert.equal(probeRes.probe, 0, "带 probe=1 仍写了 " + probeRes.probe + " 条事件");
-  assert.ok(probeRes.plain >= 1, "正常访问没记账：" + probeRes.plain);
+  if (!LIVE) assert.ok(probeRes.plain >= 1, "正常访问没记账：" + probeRes.plain);
 });
 
 // 四行名字必须与第 3 步地图逐字一致：生成清单 → 进第 3 步 → 读地图行头与列头
@@ -550,7 +558,7 @@ await withChrome(async (cdp) => {
   await cdp.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await cdp.send("Page.enable");
   for (const lang of LANGS) {
-    await cdp.send("Page.navigate", { url: LIVE ? LIVE + "?lang=" + lang : base + "/formal.html?lang=" + lang });
+    await cdp.send("Page.navigate", { url: liveUrl(LIVE ? LIVE + "?lang=" + lang + "&probe=1" : base + "/formal.html?lang=" + lang) });
     for (let i = 0; i < 80; i++) {
       await sleep(120);
       const r = await cdp.send("Runtime.evaluate", { returnByValue: true, expression: 'document.readyState === "complete" && document.getElementById("demoRows") && document.getElementById("demoRows").children.length === 5' });

@@ -46,6 +46,12 @@ const server = LIVE ? { listen(_p, _h, cb){ if (cb) cb(); }, address(){ return {
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = "http://127.0.0.1:" + server.address().port;
+// --live 下每一次导航都必须带 probe=1：线上页在 probe 下不写 open / 漏斗 / 页面事件，
+// 否则每跑一次 --live 就往线上塞新身份与一条 open（2026-12-15 的 5 条 direct 误计就是这么来的）。
+function liveUrl(u) {
+  if (LIVE && !/[?&]probe=1(&|$)/.test(u)) throw new Error("--live 导航缺 probe=1，会写线上事件：" + u);
+  return u;
+}
 
 class Cdp {
   constructor(url) { this.url = url; this.id = 0; this.waiting = new Map(); }
@@ -120,8 +126,8 @@ const EXTRACT = `(() => {
 async function readPage(cdp, lang) {
   await cdp.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });
   await cdp.send("Page.enable");
-  const target = LIVE ? LIVE + "?lang=" + lang : base + "/formal.html?lang=" + lang;
-  await cdp.send("Page.navigate", { url: target });
+  const target = LIVE ? LIVE + "?lang=" + lang + "&probe=1" : base + "/formal.html?lang=" + lang;
+  await cdp.send("Page.navigate", { url: liveUrl(target) });
   let ready = false;
   for (let i = 0; i < 60 && !ready; i++) {
     await sleep(150);
@@ -206,7 +212,7 @@ if (process.argv.includes("--missing")) {
   await withChrome(async (cdp) => {
     await cdp.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });
     await cdp.send("Page.enable");
-    await cdp.send("Page.navigate", { url: LIVE ? LIVE + "?lang=en" : base + "/formal.html?lang=en" });
+    await cdp.send("Page.navigate", { url: liveUrl(LIVE ? LIVE + "?lang=en&probe=1" : base + "/formal.html?lang=en") });
     await sleep(2500);
     const res = await cdp.send("Runtime.evaluate", {
       returnByValue: true,
