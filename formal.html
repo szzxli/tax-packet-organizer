@@ -5807,6 +5807,7 @@ if(_heroGo)_heroGo.onclick=function(e){
 var _posGo=$("btnPosGo");
 if(_posGo)_posGo.onclick=function(e){
   e.preventDefault();
+  var hb=$("heroBox");if(hb)hb.classList.remove("hidden");
   var t=$("heroText");
   if(t){t.scrollIntoView({behavior:"smooth",block:"center"});try{t.focus({preventScroll:true});}catch(err){}}
 };
